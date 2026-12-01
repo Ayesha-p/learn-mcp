@@ -7,7 +7,7 @@ node v24.13.0, npm 11.21.3, git 2.52.0, wrangler 4.169.0
 
 | Check | Passed? | What I read |
 | --- | --- | --- |
-| 1. Git and GitHub | pending | |
+| 1. Git and GitHub | yes | |
 | 2. The terminal | yes | |
 | 3. Reading TypeScript | yes | |
 | 4. HTTP, JSON and APIs | yes | |
