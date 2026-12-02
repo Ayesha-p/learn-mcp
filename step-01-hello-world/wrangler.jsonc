@@ -1,0 +1,10 @@
+{
+  // Each step deploys as its own Worker, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-01",
+  // The Worker's entry point. Wrangler bundles it (and everything it imports) with esbuild.
+  "main": "src/index.ts",
+  // The day this step was created. It fixes which runtime behaviour the Worker gets.
+  // No "nodejs_compat" flag: Node.js compatibility is on by default from 2026-08-04.
+  "compatibility_date": "2026-12-01"
+  // No bindings (KV, D1, Durable Objects): this step stores nothing between requests.
+}
