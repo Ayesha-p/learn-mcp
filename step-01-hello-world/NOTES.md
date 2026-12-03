@@ -21,7 +21,7 @@ Versions are pinned exactly in package.json.
 - Claude: claude.png
 - ChatGPT: chatgpt.png
 - Also checked with MCP Inspector 2.16.0 (local and live URL). GET / gives 404 and GET /mcp gives 405, as expected.
-
+I built this with Claude Code in Manual mode: I read each plan and diff, approved each command, and ran commit, push and tag myself in GitHub Desktop.
 ## My decisions
 1. The README says "Workers test pool", but that package (@cloudflare/vitest-pool-workers) is deprecated on npm and renamed to @cloudflare/vitest-plugin. I used the new one.
 2. I first picked plugin 1.8.5, but its runtime was older than my compatibility_date and the test would not start. I switched to 1.10.0, which uses the same runtime as my Wrangler 4.169.0.
@@ -32,7 +32,10 @@ Versions are pinned exactly in package.json.
    - Read from the library source (not run): the SDK writes each request's client info onto the server, and its legacy path rejects a server that is already serving another request.
 
 ## Why the factory pattern still matters
-(Write this in your own words, 2 to 3 sentences.)
+In step 01 the factory is not needed because greet only uses the name that comes with each request.
+From step 4 every request will carry a user and a company, and they are different for every request.
+If one McpServer were shared, one company's identity could stay on the server and be used for the next company's request, so one company could see another company's data.
+So the factory builds a new server for every request. Nothing from one request can leak into the next.
 
 ## Known small issues
 - get_time says "... UTC in UTC." because the formatter already adds the timezone name.
