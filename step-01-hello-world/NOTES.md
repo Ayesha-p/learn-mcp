@@ -1,0 +1,42 @@
+# Step 01 notes
+
+Live MCP server: https://learn-mcp-step-01.learnmcp.workers.dev/mcp
+
+## What I built
+A remote MCP server on Cloudflare Workers with two read-only tools:
+- greet: takes a name (1 to 100 characters) and returns a greeting.
+- get_time: takes an optional IANA timezone (default UTC) and returns the current time.
+An unknown timezone returns a tool error with a hint, so the model can retry.
+
+## How to run, test and deploy
+All commands run inside step-01-hello-world/.
+- npm install
+- npm run dev (local server at http://127.0.0.1:8787/mcp)
+- npm run typecheck
+- npm test (20 concurrent greet calls in the Workers runtime)
+- npm run deploy (after npx wrangler login)
+Versions are pinned exactly in package.json.
+
+## Proof it works
+- Claude: claude.png
+- ChatGPT: chatgpt.png
+- Also checked with MCP Inspector 2.16.0 (local and live URL). GET / gives 404 and GET /mcp gives 405, as expected.
+
+## My decisions
+1. The README says "Workers test pool", but that package (@cloudflare/vitest-pool-workers) is deprecated on npm and renamed to @cloudflare/vitest-plugin. I used the new one.
+2. I first picked plugin 1.8.5, but its runtime was older than my compatibility_date and the test would not start. I switched to 1.10.0, which uses the same runtime as my Wrangler 4.169.0.
+3. npm audit shows 3 to 4 "high" findings, all from one ws issue (ws -> miniflare -> wrangler). It is dev-only: npm audit --omit=dev shows 0. I did not run npm audit fix --force because it would downgrade Wrangler to version 3.
+4. The first test run timed out because of cold start. I added one warm-up request instead of raising the test timeout, so a real slowdown would still fail the test.
+5. Mutation check: I temporarily made one shared McpServer at module level. The test still passed.
+   - Tested myself: the test passes with a shared server, and passes again after I restored the code.
+   - Read from the library source (not run): the SDK writes each request's client info onto the server, and its legacy path rejects a server that is already serving another request.
+
+## Why the factory pattern still matters
+(Write this in your own words, 2 to 3 sentences.)
+
+## Known small issues
+- get_time says "... UTC in UTC." because the formatter already adds the timezone name.
+- package.json version is 0.0.0 but the server reports 0.1.0.
+
+## Not done yet
+The server has no auth and is public. Auth comes in step 4.
