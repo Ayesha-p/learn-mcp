@@ -43,3 +43,8 @@ It is like keeping the current user in a static property of a Laravel controller
 
 ## Not done yet
 The server has no auth and is public. Auth comes in step 4.
+
+## Reflection
+**Learned:** a live MCP server runs on Cloudflare Workers and clients like ChatGPT and Claude reach it by a URL ending in /mcp, over Streamable HTTP; a local server on my laptop could not be reached from the internet.
+**Hard:** With Claude Code, I found that `npm test` did not start because the test runtime (workerd, bundled with plugin 1.8.5) was older than my compatibility_date (2026-12-01). I found it by reading the error and comparing each plugin's miniflare version with `npm view`. I fixed it by switching to plugin 1.10.0, whose runtime is the same as my Wrangler 4.169.0.
+**Next on my own:** learn the difference between a tool error and a protocol error from book lesson 17.3.

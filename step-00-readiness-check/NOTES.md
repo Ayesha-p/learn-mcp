@@ -14,3 +14,8 @@ node v24.13.0, npm 11.21.3, git 2.52.0, wrangler 4.169.0
 | 5. SQL basics | yes | |
 | 6. Keeping secrets safe | yes | |
 | 7. Claude project | yes | |
+
+## Reflection
+**Learned:** a status code tells me what happened: 200 means it worked and 404 means the thing was not found.
+**Hard:** check 1, because tagging and pushing in GitHub Desktop was new to me; I got past it by doing it step by step and checking the tag on GitHub.
+**Next on my own:** learn what an Authorization: Bearer header carries, from book lesson 14.7.
