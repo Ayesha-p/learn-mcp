@@ -4,6 +4,8 @@ The first of three exam-preparation steps, which come after the capstone. Buildi
 
 > 🏬 **Stockroom's ask:** Stockroom will pay for one exam attempt for its FDE, so it wants you to book only when you are ready. Before you revise anything, it wants the facts: what the exam tests, what your fork already proves, and a measured starting score in every domain.
 
+> 🎓 **In a class?** This step is part of **class 15 of 15**, with steps 23 and 24. Open the [class 15 workspace](../docs/classes/class-15.md) for the day's plan and prompts. In class: instructions 1 to 4 and 7, then sitting 1 of the Connector sample exam (instruction 8), timed, without AI. At home: the rest of the step. Class learners submit **milestone 7 (exam ready)** after class 15. Studying on your own, or in the hackathon? Follow the step as written and submit once at the end ([semester edition](../docs/semester-edition.md)).
+
 > ⏱️ **About 8 to 10 hours**, including two hours for the sample exam and up to five hours if you still have to answer most of the practice questions in steps 1 to 21. Good places to pause: after instruction 3, after instruction 5, and before instruction 8. Sit the sample exam in one sitting, against the clock.
 
 > 🧭 **No live server, no new Worker.** Steps 22 to 24 add no code to your MCP server and deploy nothing. They are graded pass or fail on the evidence in their `work/` folders (see [SUBMITTING.md](../SUBMITTING.md#9-how-each-step-is-graded)), they are not part of the hackathon judging, and you may do them after you submit steps 1 to 21.
@@ -27,7 +29,7 @@ Read these before you start:
 
 The exam doesn't ask you to build a server. It shows you someone else's server at the moment something goes wrong, and asks what they should do next. Three of the four choices are tempting, because each sounds like good practice: retry it, tell the model in the prompt, give it more access, switch to a bigger model. The right answer is usually the one that fixes the cause, in the place where it is enforced or read, and no more. You have made that choice many times in this bootcamp on Stockroom's server. This step teaches you to recognise it in a stranger's story.
 
-It also makes your preparation honest. A score is evidence, like a passing test. Before you revise, you measure where you are, from two sources: the 210 practice questions in steps 1 to 21, scored by your own tool, and the book's sample exam. Revising on a feeling wastes time on what you already know.
+It also makes your preparation honest. A score is evidence, like a passing test. Before you revise, you measure where you are, from two sources: the 315 practice questions in steps 1 to 21, scored by your own tool, and the book's sample exam. Revising on a feeling wastes time on what you already know.
 
 ## What you will learn
 
@@ -114,7 +116,7 @@ In step-22-know-the-exam/scorer/, build a small TypeScript command-line tool tha
 
 Then run `npm test` and `npm run score` yourself. Mark one step by hand and check the tool agrees with you. A tool that miscounts would mislead every later decision.
 
-**5. Answer and score the practice questions.** Every step from 1 to 21 ends with ten practice questions. If you wrote your answers in a step's `NOTES.md` when you did it, copy them into `work/practice-answers.md`. For every step you haven't answered, answer now, **without AI and without opening the answers**, in sittings of three steps (thirty questions, about an hour), and write the line before you open anything. Then run the scorer. In `NOTES.md`, write your three lowest domains and the objectives behind most of your misses.
+**5. Answer and score the practice questions.** Every step from 1 to 21 ends with fifteen practice questions. If you wrote your answers in a step's `NOTES.md` when you did it, copy them into `work/practice-answers.md`. For every step you haven't answered, answer now, **without AI and without opening the answers**, in sittings of two steps (thirty questions, about an hour), and write the line before you open anything. Then run the scorer. In `NOTES.md`, write your three lowest domains and the objectives behind most of your misses.
 
 **6. Check the practice the guide asks for.** The guide's section 6, "How to Prepare", asks you to build a tool-using Claude agent or workflow with custom tools or an MCP server, structured outputs, prompt caching, an evaluation against a golden set and deterministic guardrails, and to practise eight Foundations competencies. Make `work/practice-as-the-guide-asks.md`, **without AI**: one row for each element and each competency, the step and file where you did it (your MCP server, step 17's eval script, step 16's guardrails), whether you did it **live** or only **read** about it, and, for each gap, the Part II step or book chapter that covers it. Expect gaps: the Agent SDK, prompt caching, streaming and LLM-as-judge calibration are mostly Part II. Step 23 closes one gap by building it.
 
@@ -143,7 +145,7 @@ Under that heading, in your own words, name your **two weakest domains** and say
 
 ## Practice questions
 
-> 📝 **Practice in the CCDV-F 1.1 style.** Ten scenario questions, written like the exam's: each has four options and one right answer. Answer them on your own, without AI and without your code open, in about two minutes each. Write your answers on one line in this step's `NOTES.md` (for example `Practice: 1 B, 2 D, 3 A, …`) before you open the answers, then mark them. They were written for this bootcamp, so they are not the exam's own questions, and they aren't graded: they add nothing to this step's submission checklist. If you miss one, read the book section its answer names. Add your score to `step-22-know-the-exam/work/practice-scores.md` with the others.
+> 📝 **Practice in the CCDV-F 1.1 style.** Ten scenario questions, written like the exam's: each has four options and one right answer. Answer them on your own, without AI and without your code open, in about two minutes each. Write your answers on one line in this step's `NOTES.md` (for example `Practice: 1 B, 2 D, 3 A, …`) before you open the answers, then mark them. They were written for this bootcamp, so they are not the exam's own questions, and they aren't graded: they add nothing to this step's submission checklist. If you miss one, read the book section its answer names. Add your score to `step-22-know-the-exam/work/practice-scores.md` with the others. Once you have answered on your own, you can also practise with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 22` and it asks one question at a time, marks your answer from the key and explains it, offers this step's book quiz questions, and can write new questions on the step's topics. In a class, practice questions are home work.
 
 **1.** A team's `AGENTS.md` says "Never edit files in `data/`." Late in a long session, Claude Code edits one anyway. The team wants this rule to hold every time. What should they add? *Choose one.*
 
