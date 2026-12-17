@@ -1,0 +1,140 @@
+import { exports } from "cloudflare:workers";
+import { beforeAll, describe, expect, it } from "vitest";
+
+const PROTOCOL_VERSION = "2026-07-28";
+
+// The parts of a tools/call reply these tests check.
+type ToolReply = {
+  jsonrpc: "2.0";
+  id: number;
+  result: {
+    isError?: boolean;
+    content: { type: string; text: string }[];
+    structuredContent?: Record<string, unknown>;
+  };
+};
+
+// The structured result create_note and get_note return.
+type Note = { id: string; account: string; kind: string; text: string; createdAt: string };
+
+// The server may answer with plain JSON or a Server-Sent Events stream; a client must handle both.
+async function readReply(response: Response): Promise<ToolReply> {
+  const contentType = response.headers.get("Content-Type") ?? "";
+  if (contentType.includes("text/event-stream")) {
+    const dataLines = (await response.text())
+      .split("\n")
+      .filter((line) => line.startsWith("data:"));
+    // The final JSON-RPC response is the last data line in the stream.
+    return JSON.parse(dataLines[dataLines.length - 1].slice("data:".length)) as ToolReply;
+  }
+  return (await response.json()) as ToolReply;
+}
+
+// Sends one stateless tools/call request to the Worker, exactly as an MCP client would over HTTP.
+let nextId = 1;
+async function callTool(name: string, args: Record<string, unknown>): Promise<ToolReply> {
+  const id = nextId++;
+  const response = await exports.default.fetch("http://example.com/mcp", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json, text/event-stream",
+      "MCP-Protocol-Version": PROTOCOL_VERSION,
+      "Mcp-Method": "tools/call",
+      "Mcp-Name": name,
+    },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id,
+      method: "tools/call",
+      params: {
+        name,
+        arguments: args,
+        // No handshake since 2026-07-28: every request carries its own version and capabilities.
+        _meta: {
+          "io.modelcontextprotocol/protocolVersion": PROTOCOL_VERSION,
+          "io.modelcontextprotocol/clientCapabilities": {},
+          "io.modelcontextprotocol/clientInfo": { name: "step-03-tests", version: "0.0.0" },
+        },
+      },
+    }),
+  });
+
+  expect(response.status).toBe(200);
+  const reply = await readReply(response);
+  // Each reply must answer its own request.
+  expect(reply.id).toBe(id);
+  return reply;
+}
+
+describe("notes tools on a stateless server", () => {
+  // The first request loads the Worker and its libraries into a fresh runtime, which can take
+  // a few seconds. Warm up once here, so the tests below measure behaviour, not cold start.
+  beforeAll(async () => {
+    await callTool("list_notes", {});
+  }, 30_000);
+
+  it("keeps 20 concurrent create_note calls apart, and every note can be read back", async () => {
+    const accounts = Array.from({ length: 20 }, (_, i) => `Customer ${i + 1}`);
+
+    // Fire all 20 creates at once, so they overlap inside the Worker.
+    const created = await Promise.all(
+      accounts.map((account) =>
+        callTool("create_note", { account, text: `Called ${account} about a price list.`, kind: "call" }),
+      ),
+    );
+
+    const notes = created.map((reply) => reply.result.structuredContent as Note);
+    created.forEach((reply, i) => {
+      expect(reply.result.isError).not.toBe(true);
+      expect(notes[i].account).toBe(accounts[i]);
+      expect(notes[i].text).toBe(`Called ${accounts[i]} about a price list.`);
+    });
+    // Every note got its own ID.
+    expect(new Set(notes.map((n) => n.id)).size).toBe(20);
+
+    // Read each one back by ID: the note came from KV, not from the memory of the request that made it.
+    const readBack = await Promise.all(notes.map((n) => callTool("get_note", { id: n.id })));
+    readBack.forEach((reply, i) => {
+      expect(reply.result.isError).not.toBe(true);
+      expect(reply.result.structuredContent).toEqual(notes[i]);
+    });
+  });
+
+  it("returns a recoverable error for a note that does not exist", async () => {
+    const reply = await callTool("get_note", { id: crypto.randomUUID() });
+
+    expect(reply.result.isError).toBe(true);
+    // The error tells the model what to do next.
+    expect(reply.result.content[0].text).toContain("list_notes");
+  });
+
+  it("rejects invalid input with a recoverable error that names the field", async () => {
+    // Not a UUID: the schema stops it before the tool runs, and the model learns which field to fix.
+    const badId = await callTool("get_note", { id: "abc" });
+    expect(badId.result.isError).toBe(true);
+    // Match "field: problem", not just "id", which also appears inside the word "Invalid".
+    expect(badId.result.content[0].text).toContain("id: Invalid UUID");
+
+    // Not one of the allowed kinds.
+    const badKind = await callTool("create_note", { account: "Karachi Foods", text: "Hi", kind: "urgent" });
+    expect(badKind.result.isError).toBe(true);
+    expect(badKind.result.content[0].text).toContain("kind: Invalid option");
+  });
+
+  it("deletes a note, after which it can no longer be read or deleted", async () => {
+    const created = await callTool("create_note", { account: "Karachi Foods", text: "Wants a price list on Friday." });
+    const { id } = created.result.structuredContent as Note;
+
+    const deleted = await callTool("delete_note", { id });
+    expect(deleted.result.isError).not.toBe(true);
+    expect(deleted.result.structuredContent).toEqual({ id, deleted: true });
+
+    const afterGet = await callTool("get_note", { id });
+    expect(afterGet.result.isError).toBe(true);
+
+    // A second delete reports "not found" instead of pretending it worked.
+    const secondDelete = await callTool("delete_note", { id });
+    expect(secondDelete.result.isError).toBe(true);
+  });
+});
