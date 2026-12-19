@@ -201,3 +201,47 @@ describe("notes as resources (note://{id})", () => {
     expect(read.error?.code).toBe(-32602);
   });
 });
+
+type PromptReply = { messages: { role: string; content: { type: string; text: string } }[] };
+
+describe("summarize_notes prompt", () => {
+  it("is listed with an optional tag argument", async () => {
+    const list = await rpc<{ prompts: { name: string; arguments?: { name: string; required?: boolean }[] }[] }>(
+      "prompts/list",
+      {},
+    );
+    const prompt = list.result!.prompts.find((p) => p.name === "summarize_notes");
+    expect(prompt).toBeDefined();
+    const tag = prompt!.arguments?.find((a) => a.name === "tag");
+    expect(tag).toBeDefined();
+    expect(tag!.required ?? false).toBe(false);
+  });
+
+  it("scopes the summary to one customer account when tag is given", async () => {
+    const got = await rpc<PromptReply>(
+      "prompts/get",
+      { name: "summarize_notes", arguments: { tag: "Karachi Foods" } },
+      "summarize_notes",
+    );
+    const message = got.result!.messages[0];
+    expect(message.role).toBe("user");
+    expect(message.content.text).toContain('"Karachi Foods"');
+    expect(message.content.text).toContain("list_notes");
+    expect(message.content.text).toContain("nextCursor");
+  });
+
+  it("summarizes all accounts when tag is left out", async () => {
+    const got = await rpc<PromptReply>("prompts/get", { name: "summarize_notes", arguments: {} }, "summarize_notes");
+    expect(got.result!.messages[0].content.text).toContain("grouped by account");
+  });
+
+  it("rejects a tag longer than 100 characters with -32602", async () => {
+    const got = await rpc(
+      "prompts/get",
+      { name: "summarize_notes", arguments: { tag: "x".repeat(101) } },
+      "summarize_notes",
+    );
+    expect(got.result).toBeUndefined();
+    expect(got.error?.code).toBe(-32602);
+  });
+});
