@@ -15,7 +15,7 @@ export default defineConfig({
     env: {
       // Notes live in Workers KV so every copy of the Worker can read them (book lesson 17.4).
       // This step's own namespace (learn-mcp-step-04-notes), never step 03's.
-      NOTES: bindings.kv({ id: "REPLACE_WITH_STEP_04_KV_ID" }),
+      NOTES: bindings.kv({ id: "7a9f9534e09c48f99fb6b566058df77f" }),
     },
   },
 });
